@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<title>LEXSUITE — Rozbor Dokumentů</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap');
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg-deep: #0a0e1a;
+  --bg-dark: #0f1420;
+  --bg-card: #151b2b;
+  --bg-card-hover: #1a2235;
+  --border: rgba(212, 175, 55, 0.15);
+  --border-hover: rgba(212, 175, 55, 0.3);
+  --gold: #d4af37;
+  --gold-light: #e8c547;
+  --gold-dim: rgba(212, 175, 55, 0.6);
+  --text: #f0f0f0;
+  --text-dim: #8a92a8;
+  --text-muted: #5a6278;
+  --accent-red: #c0392b;
+  --accent-green: #27ae60;
+  --accent-blue: #2980b9;
+}
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg-deep);
+  color: var(--text);
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+.slide {
+  width: 100vw;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 80px 100px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-dark) 100%);
+}
+.slide::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+}
+.gold-line {
+  width: 60px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  margin: 20px 0;
+}
+.logo-bar {
+  position: absolute;
+  top: 40px;
+  left: 100px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  z-index: 10;
+}
+.logo-icon {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.logo-icon::before, .logo-icon::after {
+  content: '';
+  position: absolute;
+  background: var(--gold);
+}
+.logo-icon::before { width: 16px; height: 2px; top: 12px; }
+.logo-icon::after { width: 2px; height: 16px; left: 12px; }
+.logo-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--text);
+}
+.logo-sub {
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-top: 2px;
+}
+.page-indicator {
+  position: absolute;
+  bottom: 40px;
+  right: 100px;
+  font-size: 13px;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+}
+.page-indicator span { color: var(--gold); font-weight: 600; }
+h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text);
+}
+h1 .gold { color: var(--gold); font-style: italic; }
+h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+}
+h3 {
+  font-family: 'Inter', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+.subtitle {
+  font-size: 20px;
+  color: var(--text-dim);
+  line-height: 1.6;
+  max-width: 700px;
+}
+.hero-slide {
+  background: linear-gradient(135deg, var(--bg-deep) 0%, #0d1220 50%, var(--bg-dark) 100%);
+  position: relative;
+}
+.hero-slide::after {
+  content: '';
+  position: absolute;
+  top: -200px;
+  right: -200px;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-content {
+  max-width: 900px;
+  text-align: center;
+  z-index: 2;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border-hover);
+  padding: 12px 28px;
+  border-radius: 50px;
+  font-size: 13px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 40px;
+}
+.hero-badge .dot {
+  width: 8px;
+  height: 8px;
+  background: var(--gold);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.hero-stats {
+  display: flex;
+  gap: 80px;
+  justify-content: center;
+  margin-top: 60px;
+  padding-top: 40px;
+  border-top: 1px solid var(--border);
+}
+.hero-stat { text-align: center; }
+.hero-stat-number {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 56px;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+}
+.hero-stat-label {
+  font-size: 13px;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  width: 100%;
+  max-width: 1200px;
+  margin-top: 40px;
+}
+.feature-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 40px 32px;
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  transform: scaleX(0);
+  transition: transform 0.4s ease;
+}
+.feature-card:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-4px);
+  background: var(--bg-card-hover);
+}
+.feature-card:hover::before { transform: scaleX(1); }
+.feature-icon {
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--gold-dim);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+  color: var(--gold);
+  font-size: 20px;
+  font-weight: 700;
+}
+.feature-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+.feature-desc {
+  font-size: 14px;
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+.problem-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  width: 100%;
+  max-width: 1200px;
+  align-items: center;
+}
+.doc-visual { position: relative; height: 500px; }
+.doc-stack { position: relative; width: 100%; height: 100%; }
+.doc-item {
+  position: absolute;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 28px;
+  width: 340px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+.doc-item:nth-child(1) { top: 0; left: 0; z-index: 3; transform: rotate(-2deg); }
+.doc-item:nth-child(2) { top: 40px; left: 60px; z-index: 2; opacity: 0.8; transform: rotate(1deg); }
+.doc-item:nth-child(3) { top: 80px; left: 120px; z-index: 1; opacity: 0.6; transform: rotate(-1deg); }
+.doc-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.doc-icon {
+  width: 36px;
+  height: 36px;
+  background: rgba(212, 175, 55, 0.1);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+  font-size: 16px;
+  font-weight: 700;
+}
+.doc-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.doc-lines { display: flex; flex-direction: column; gap: 10px; }
+.doc-line {
+  height: 10px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 3px;
+}
+.doc-line.short { width: 60%; }
+.doc-line.medium { width: 80%; }
+.time-badge {
+  position: absolute;
+  bottom: 20px;
+  right: -20px;
+  background: linear-gradient(135deg, var(--accent-red), #a93226);
+  padding: 16px 28px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 16px;
+  box-shadow: 0 10px 30px rgba(192, 57, 43, 0.3);
+  z-index: 10;
+}
+.problem-list { list-style: none; }
+.problem-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+  font-size: 17px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+.problem-list .x-mark {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--accent-red);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-red);
+  font-size: 14px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.timeline-table {
+  width: 100%;
+  max-width: 1100px;
+  border-collapse: collapse;
+  margin-top: 40px;
+}
+.timeline-table th {
+  text-align: left;
+  padding: 16px 24px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold);
+  border-bottom: 1px solid var(--border-hover);
+  background: rgba(212, 175, 55, 0.05);
+}
+.timeline-table td {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+  color: var(--text-dim);
+}
+.timeline-table tr:hover td { background: rgba(255,255,255,0.02); }
+.timeline-table td strong { color: var(--text); font-weight: 600; }
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.tag-doc {
+  background: rgba(39, 174, 96, 0.1);
+  color: var(--accent-green);
+  border: 1px solid rgba(39, 174, 96, 0.2);
+}
+.tag-person {
+  background: rgba(212, 175, 55, 0.1);
+  color: var(--gold);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+}
+.tag-amount {
+  background: rgba(41, 128, 185, 0.1);
+  color: var(--accent-blue);
+  border: 1px solid rgba(41, 128, 185, 0.2);
+}
+.network-layout {
+  display: flex;
+  gap: 80px;
+  align-items: center;
+  width: 100%;
+  max-width: 1200px;
+}
+.network-viz {
+  flex: 1;
+  height: 480px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.network-viz::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(212, 175, 55, 0.05) 0%, transparent 70%);
+}
+.network-center {
+  width: 140px;
+  height: 140px;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(212, 175, 55, 0.05));
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 10;
+  box-shadow: 0 0 60px rgba(212, 175, 55, 0.2);
+}
+.network-center .phone-icon {
+  font-size: 24px;
+  color: var(--gold);
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+.network-center .phone-number {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+.network-node {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-hover);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  z-index: 5;
+  transition: all 0.3s;
+}
+.network-node:hover {
+  border-color: var(--gold);
+  box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+}
+.node-1 { top: 8%; left: 15%; }
+.node-2 { top: 8%; right: 15%; }
+.node-3 { bottom: 15%; left: 10%; }
+.node-4 { bottom: 15%; right: 10%; }
+.node-5 { bottom: 5%; left: 50%; transform: translateX(-50%); }
+.compare-table {
+  width: 100%;
+  max-width: 1000px;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-top: 40px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.compare-table th {
+  padding: 24px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-hover);
+}
+.compare-table th:first-child { color: var(--text-dim); text-align: left; }
+.compare-table th:nth-child(2) { color: var(--accent-red); }
+.compare-table th:nth-child(3) { color: var(--accent-green); }
+.compare-table td {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+}
+.compare-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+.time-old { color: var(--accent-red); font-weight: 700; font-size: 16px; }
+.time-new { color: var(--accent-green); font-weight: 700; font-size: 16px; }
+.savings-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(39, 174, 96, 0.1);
+  color: var(--accent-green);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-left: 10px;
+  border: 1px solid rgba(39, 174, 96, 0.2);
+}
+.cats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  width: 100%;
+  max-width: 1200px;
+  margin-top: 40px;
+}
+.cat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 36px 24px;
+  text-align: center;
+  transition: all 0.4s ease;
+}
+.cat-card:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-4px);
+  background: var(--bg-card-hover);
+}
+.cat-icon {
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--gold-dim);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  color: var(--gold);
+  font-size: 20px;
+  font-weight: 700;
+}
+.cat-name { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+.cat-desc { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+.export-layout {
+  display: flex;
+  gap: 60px;
+  align-items: center;
+  width: 100%;
+  max-width: 1100px;
+}
+.zip-visual {
+  width: 320px;
+  height: 400px;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.05));
+  border: 2px solid var(--gold-dim);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.zip-icon {
+  font-size: 64px;
+  color: var(--gold);
+  margin-bottom: 20px;
+  font-weight: 700;
+}
+.zip-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--gold);
+}
+.zip-meta {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-top: 8px;
+  letter-spacing: 1px;
+}
+.zip-files {
+  position: absolute;
+  top: -30px;
+  right: -50px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mini-file {
+  background: var(--bg-card);
+  border: 1px solid var(--border-hover);
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+.export-features { flex: 1; }
+.export-feature { margin-bottom: 32px; }
+.export-feature h4 {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.export-feature h4 .check {
+  width: 24px;
+  height: 24px;
+  background: rgba(39, 174, 96, 0.15);
+  border: 1px solid var(--accent-green);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-green);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.export-feature p {
+  font-size: 15px;
+  color: var(--text-dim);
+  line-height: 1.7;
+  padding-left: 36px;
+}
+.cta-slide {
+  background: linear-gradient(180deg, var(--bg-deep) 0%, #0d1220 100%);
+  text-align: center;
+}
+.cta-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-hover);
+  border-radius: 20px;
+  padding: 80px 100px;
+  max-width: 900px;
+  position: relative;
+  overflow: hidden;
+}
+.cta-box::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.cta-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 56px;
+  font-weight: 700;
+  margin-bottom: 24px;
+  color: var(--text);
+}
+.cta-quote {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-style: italic;
+  color: var(--text-dim);
+  line-height: 1.6;
+  margin-bottom: 50px;
+  position: relative;
+  padding: 0 40px;
+}
+.cta-quote::before, .cta-quote::after {
+  content: '"';
+  font-size: 48px;
+  color: var(--gold-dim);
+  position: absolute;
+  line-height: 1;
+}
+.cta-quote::before { top: -10px; left: 0; }
+.cta-quote::after { bottom: -30px; right: 0; }
+.cta-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: var(--bg-deep);
+  padding: 18px 48px;
+  border-radius: 50px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+}
+.cta-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 15px 40px rgba(212, 175, 55, 0.4);
+}
+.cta-features {
+  display: flex;
+  gap: 40px;
+  margin-top: 50px;
+  justify-content: center;
+}
+.cta-feature {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-dim);
+}
+.cta-feature .check-icon {
+  width: 20px;
+  height: 20px;
+  background: rgba(39, 174, 96, 0.15);
+  border: 1px solid var(--accent-green);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-green);
+  font-size: 10px;
+  flex-shrink: 0;
+}
+.extraction-example {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 32px;
+  margin-top: 40px;
+  max-width: 900px;
+  width: 100%;
+}
+.extraction-example h4 {
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+.example-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-style: italic;
+  color: var(--text-dim);
+  line-height: 1.8;
+  padding: 20px;
+  background: rgba(255,255,255,0.02);
+  border-radius: 8px;
+  border-left: 3px solid var(--gold);
+  margin-bottom: 24px;
+}
+.extracted-data {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.extract-item {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+}
+.extract-label {
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.extract-value { font-size: 15px; font-weight: 600; color: var(--text); }
+.extract-value.gold { color: var(--gold); }
+.nav-dots {
+  position: fixed;
+  right: 30px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  z-index: 1000;
+}
+.nav-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+}
+.nav-dot.active {
+  background: var(--gold);
+  transform: scale(1.4);
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.5);
+}
+@media (max-width: 1200px) {
+  .slide { padding: 60px 40px; }
+  .logo-bar { left: 40px; }
+  .page-indicator { right: 40px; }
+  h1 { font-size: 52px; }
+  h2 { font-size: 40px; }
+  .features-grid { grid-template-columns: repeat(2, 1fr); }
+  .problem-layout { grid-template-columns: 1fr; gap: 40px; }
+  .cats-grid { grid-template-columns: repeat(2, 1fr); }
+  .network-layout { flex-direction: column; }
+  .export-layout { flex-direction: column; }
+  .extracted-data { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .features-grid { grid-template-columns: 1fr; }
+  .cats-grid { grid-template-columns: 1fr; }
+  .hero-stats { flex-direction: column; gap: 30px; }
+  .cta-box { padding: 40px 30px; }
+  .cta-features { flex-direction: column; gap: 16px; }
+}
+@media print {
+  .slide { width: 100%; height: 100vh; page-break-after: always; break-after: page; }
+  .nav-dots { display: none; }
+  body { overflow: visible; }
+}
+</style>
+</head>
+<body>
+
+<div class="nav-dots">
+  <div class="nav-dot active" onclick="goToSlide(0)"></div>
+  <div class="nav-dot" onclick="goToSlide(1)"></div>
+  <div class="nav-dot" onclick="goToSlide(2)"></div>
+  <div class="nav-dot" onclick="goToSlide(3)"></div>
+  <div class="nav-dot" onclick="goToSlide(4)"></div>
+  <div class="nav-dot" onclick="goToSlide(5)"></div>
+  <div class="nav-dot" onclick="goToSlide(6)"></div>
+  <div class="nav-dot" onclick="goToSlide(7)"></div>
+  <div class="nav-dot" onclick="goToSlide(8)"></div>
+  <div class="nav-dot" onclick="goToSlide(9)"></div>
+</div>
+
+<!-- SLIDE 1: Hero -->
+<div class="slide hero-slide">
+  <div class="logo-bar">
+    <div class="logo-icon"></div>
+    <div><div class="logo-text">LEXSUITE</div><div class="logo-sub">Právo. Chytře.</div></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge"><span class="dot"></span>Modul Rozbor Dokumentů</div>
+    <h1>Čtěte méně.<br><span class="gold">Vítejte více.</span></h1>
+    <div class="gold-line" style="margin: 30px auto;"></div>
+    <p class="subtitle">Automatická extrakce dat z právních dokumentů. Od PDF k strategii za 3 minuty. Žádné ruční přepisování, žádné ztracené hodiny.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hero-stat-number">95%</div><div class="hero-stat-label">Úspora času</div></div>
+      <div class="hero-stat"><div class="hero-stat-number">8</div><div class="hero-stat-label">Dokumentů najednou</div></div>
+      <div class="hero-stat"><div class="hero-stat-number">0</div><div class="hero-stat-label">Ručního přepisování</div></div>
+    </div>
+  </div>
+  <div class="page-indicator"><span>01</span> / 10</div>
+</div>
+
+<!-- SLIDE 2: Problem -->
+<div class="slide">
+  <div class="logo-bar">
+    <div class="logo-icon"></div>
+    <div><div class="logo-text">LEXSUITE</div><div class="logo-sub">Právo. Chytře.</div></div>
+  </div>
+  <div style="text-align: center; margin-bottom: 50px;">
+    <h3>Problém</h3>
+    <h2>Ruční rozbor zabírá celé dny</h2>
+    <div class="gold-line" style="margin: 20px auto;"></div>
+    <p class="subtitle">30stránkové usnesení nebo 50stránková obžaloba vyžaduje hodiny čtení, přepisování a kontroly</p>
+  </div>
+  <div class="problem-layout">
+    <div class="doc-visual">
+      <div class="doc-stack">
+        <div class="doc-item">
+          <div class="doc-header"><div class="doc-icon">P</div><div class="doc-title">Usnesení § 160/1,5</div></div>
+          <div class="doc-lines"><div class="doc-line"></div><div class="doc-line short"></div><div class="doc-line medium"></div><div class="doc-line"></div><div class="doc-line short"></div><div class="doc-line"></div><div class="doc-line medium"></div><div class="doc-line short"></div><div class="doc-line"></div><div class="doc-line"></div><div class="doc-line short"></div></div>
+        </div>
+        <div class="doc-item">
+          <div class="doc-header"><div class="doc-icon">P</div><div class="doc-title">Obžaloba</div></div>
+          <div class="doc-lines"><div class="doc-line"></div><div class="doc-line"></div><div class="doc-line short"></div><div class="doc-line medium"></div><div class="doc-line"></div><div class="doc-line"></div><div class="doc-line short"></div><div class="doc-line"></div></div>
+        </div>
+        <div class="doc-item">
+          <div class="doc-header"><div class="doc-icon">P</div><div class="doc-title">Rozsudek</div></div>
+          <div class="doc-lines"><div class="doc-line"></div><div class="doc-line short"></div><div class="doc-line"></div><div class="doc-line medium"></div><div class="doc-line"></div></div>
+        </div>
+      </div>
+      <div class="time-badge">2–5 hodin čtení</div>
+    </div>
+    <div>
+      <p style="font-size: 26px; color: var(--text); font-weight: 600; margin-bottom: 30px; font-family: 'Cormorant Garamond', serif;">Manuální práce zahrnuje:</p>
+      <ul class="problem-list">
+        <li><span class="x-mark">×</span><span>Vypisování jmen, dat, částek, paragrafů a spisových značek</span></li>
+        <li><span class="x-mark">×</span><span>Hledání rozporů mezi 8 různými dokumenty od různých institucí</span></li>
+        <li><span class="x-mark">×</span><span>Listování v padesátistránkových PDF a hledání konkrétních pasáží</span></li>
+        <li><span class="x-mark">×</span><span>Ruční tvorba timeline, sítě propojení a kategorizace osob</span></li>
+        <li><span class="x-mark">×</span><span>Celý den ztracený administrativou místo strategie a přípravy</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="page-indicator"><span>02</span> / 10</div>
+</div>
+
+<!-- SLIDE 3: Solution -->
+<div class="slide">
+  <div class="logo-bar">
+    <div class="logo-icon"></div>
+    <div><div class="logo-text">LEXSUITE</div><div class="logo-sub">Právo. Chytře.</div></div>
+  </div>
+  <div style="text-align: center; margin-bottom: 50px;">
+    <h3>Řešení</h3>
+    <h2>Co aplikace automaticky extrahuje</h2>
+    <div class="gold-line" style="margin: 20px auto;"></div>
+    <p class="subtitle">Nahrajete PDF → Systém přečte, analyzuje a strukturuje všechny klíčové údaje během vteřin</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">U</div>
+      <div class="feature-title">Všechny osoby</div>
+      <div class="feature-desc">Obvinění, poškození, svědci, soudci, státní zástupci, znalci a další účastníci s automatickou detekcí rolí podle kontextu</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">D</div>
+      <div class="feature-title">Data událostí</div>
+      <div class="feature-desc">Datum platby, výslechu, vazby, hlavního líčení, odvolání — vše chronologicky seřazeno na interaktivní timeline</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">C</div>
+      <div class="feature-title">Částky & škody</div>
+      <div class="feature-desc">Výše škody, náhrada škody, platební příkazy, zálohy, pokuty — přehledně v tabulkách s citacemi zdroje</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">P</div>
+      <div class="feature-title">Paragrafy & zákony</div>
+      <div class="feature-desc">§ 209 odst. 1, odst. 3, odst. 4 písm. c — automaticky extrahovány s přesnou citací a odkazem na stránku</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">S</div>
+      <div class="feature-title">Spisové značky</div>
+      <div class="feature-desc">KRPA-91480-257/TČ-2020-001376, Č.j., 1 T 123/2024 — detekce, validace a katalogizace všech referencí</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">K</div>
+      <div class="feature-title">Kontakty & adresy</div>
+      <div class="feature-desc">Telefony, e-maily, datové schránky, trvalá bydliště, sídla — propojeno v interaktivní síti vztahů</div>
+    </div>
+  </div>
+  <div class="page-indicator"><span>03</span> / 10</div>
+</div>
+
+<!-- SLIDE 4: Extraction Example -->
+<div class="slide">
+  <div class="logo-bar">
+    <div class="logo-icon"></div>
+    <div><div class="logo-text">LEXSUITE</div><div class="logo-sub">Právo. Chytře.</div></div>
+  </div>
+  <div style="text-align: center; margin-bottom: 40px;">
+    <h3>Příklad z praxe</h3>
+    <h2>Jedno souvětí = kompletní extrakce</h2>
+    <div class="gold-line" style="margin: 20px auto;"></div>
+    <p class="subtitle">Systém rozumí kontextu a automaticky přiřazuje role, částky a data</p>
+  </div>
+  <div class="extraction-example">
+    <h4>Originální text z dokumentu</h4>
+    <div class="example-text">
+      "Vylákal zprostředkovaně od osoby Filip SÝKORA, nar. 31.08.1988, částku ve výši 2 193 Kč prostřednictvím telefonního čísla 723 573 137."
+    </div>
+    <h4>Extrahovaná data</h4>
+    <div class="extracted-data">
+      <div class="extract-item">
+        <div class="extract-label">Osoba</div>
+        <div class="extract-value">Filip Sýkora</div>
+      </div>
+      <div class="extract-item">
+        <div class="extract-label">Role</div>
+        <div class="extract-value gold">Poškozený</div>
+      </div>
+      <div class="extract-item">
+        <div class="extract-label">Datum narození</div>
+        <div class="extract-value">31.08.1988</div>
+      </div>
+      <div class="extract-item">
+        <div class="extract-label">Částka</div>
+        <div class="extract-value gold">2 193 Kč</div>
+      </div>
+      <div class="extract-item">
+        <div class="extract-label">Telefon</div>
+        <div class="extract-value">723 573 137</div>
+      </div>
+      <div class="extract-item">
+        <div class="extract-label">Událost na timeline</div>
+        <div class="extract-value">Platba od Filip Sýkora</div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top: 30px; text-align: center; color: var(--text-dim); font-size: 15px; max-width: 700px;">
+    Toto udělá systém pro každou jedinou platbu, výpověď, schůzku a protokol ve všech nahraných dokumentech.
+  </div>
+  <div class="page-indicator"><span>04</span> / 10</div>
+</div>
+
+<!-- SLIDE 5: Timeline -->
+<div class="slide">
+  <div class="logo-bar">
+    <div class="logo-icon"></div>
+    <div><div class="logo-text">LEXSUITE</div><div class="logo-sub">Právo. Chytře.</div></div>
+  </div>
+  <div style="text-align: center; margin-bottom: 40px;">
+    <h3>Timeline</h3>
+    <h2>Automatická časová osa událostí</h2>
+    <div class="gold-line" style="margin: 20px auto;"></div>
+    <p class="subtitle">Všechny datumové údaje z dokumentů seřazeny chronologicky s odkazy na přesnou stránku zdroje</p>
+  </div>
+  <table class="timeline-table">
+    <thead>
+      <tr><th>Datum</th><th>Událost</th><th>Zdrojový dokument</th><th>Účastníci</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>15.01.2020</strong></td>
+        <td>Předání telefonu k reklamaci</td>
+        <td><span class="tag tag-doc">Usnesení § 160/1,5</span></td>
+        <td><span class="tag tag-person">Miroslav Kříž</span></td>
+      </tr>
+      <tr>
+        <td><strong>16.03.2020</strong></td>
+        <td>Platba od Filipa Sýkory <span class="tag tag-amount">2 193 Kč</span></td>
+        <td><span class="tag tag-doc">Usnesení § 160/1,5</span></td>
+        <td><span class="tag tag-person">Filip Sýkora</span></td>
+      </tr>
+      <tr>
+        <td><strong>16.03.2020</strong></td>
+        <td>Platba od Kláry Malotové <span class="tag tag-amount">3 700 Kč</span></td>
+        <td><span class="tag tag-doc">Usnesení § 160/1,5</span></td>
+        <td><span class="tag tag-person">Klára Malotová</span></td>
+      </tr>
+      <tr>
+        <td><strong>18.03.2020</strong></td>
+        <td>Výběr peněz z bankomatu</td>
+        <td><span class="tag tag-doc">Obžaloba</span></td>
+        <td><span class="tag tag-person">Michaela Prchalová</span></td>
+      </tr>
+      <tr>
+        <td><strong>18.03.2020</strong></td>
+        <td>Záloha <span class="tag tag-amount">30 000 Kč</span></td>
+        <td><span class="tag tag-doc">Usnesení 29.4.2021</span></td>
+        <td><span class="tag tag-person">Martina Hlaváčková</span></td>
+      </tr>
+      <tr>
+        <td><strong>25.03.2020</strong></td>
+        <td>Obviněný přestává komunikovat</td>
+        <td><span class="tag tag-doc">Obžaloba</span></td>
+        <td><span class="tag tag-person">Milan Zedníček</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <div style="margin-top: 30px; text-align: center; color: var(--text-dim); font-size: 15px;">
+    Kliknutím na jakoukoli událost se otevře PDF náhled na přesné stránce se zvýrazněným textem
+  </div>
+  <div class="page-indicator"><span>05</span> / 10</div>
+</div>
+
+<!-- SLIDE 6: Network -->
+<div class="slide">
+  <div class="logo-bar">
+    <div class="logo-icon"></div>
+    <div><div class="logo-text">LEXSUITE</div><div class="logo-sub">Právo. Chytře.</div></div>
+  </div>
+  <div style="text-align: center; margin-bottom: 40px;">
+    <h3>Síť propojení</h3>
+    <h2>Odhalte skryté souvislosti</h2>
+    <div class="gold-line" style="margin: 20px auto;"></div>
+    <p class="subtitle">Vizuální graf vztahů mezi osobami, telefony, e-maily a událostmi</p>
+  </div>
+  <div class="network-layout">
+    <div class="network-viz">
+      <div class="network-center">
+        <div class="phone-icon">T</div>
+        <div class="phone-number">723 573 137</div>
+      </div>
+      <div class="network-node node-1"><div style="color: var(--gold); font-size: 16px; margin-bottom: 4px; font-weight: 700;">U</div>Klára<br>Malotová</div>
+      <div class="network-node node-2"><div style="color: var(--gold); font-size: 16px; margin-bottom: 4px; font-weight: 700;">U</div>Filip<br>Sýkora</div>
+      <div class="network-node node-3"><div style="color: var(--gold); font-size: 16px; margin-bottom: 4px; font-weight: 700;">U</div>Aneta<br>Těšínská</div>
+      <div class="network-node node-4"><div style="color: var(--gold); font-size: 16px; margin-bottom: 4px; font-weight: 700;">U</div>Zdeněk<br>Chudárek</div>
+      <div class="network-node node-5"><div style="color: var(--gold); font-size: 16px; margin-bottom: 4px; font-weight: 700;">U</div>Eva<br>Vrtaníková</div>
+      <svg style="position: absolute; width: 100%; height: 100%; pointer-events: none;" viewBox="0 0 500 500">
+        <defs>
+          <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:#d4af37;stop-opacity:0.3" />
+            <stop offset="100%" style="stop-color:#d4af37;stop-opacity:0.1" />
+          </linearGradient>
+        </defs>
+        <line x1="250" y1="250" x2="100" y2="80" stroke="url(#lineGrad)" stroke-width="1.5"/>
+        <line x1="250" y1="250" x2="400" y2="80" stroke="url(#lineGrad)" stroke-width="1.5"/>
+        <line x1="250" y1="250" x2="75" y2="400" stroke="url(#lineGrad)" stroke-width="1.5"/>
+        <line x1="250" y1="250" x2="425" y2="400" stroke="url(#lineGrad)" stroke-width="1.5"/>
+        <line x1="250" y1="250" x2="250" y2="450" stroke="url(#lineGrad)" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div style="max-width: 420px;">
+      <h2 style="font-size: 32px; margin-bottom: 24px;">Telefonní číslo se objevuje <span style="color: var(--gold);">16×</span></h2>
+      <p style="font-size: 17px; line-height: 1.8; color: var(--text-dim); margin-bottom: 30px;">
+        Aplikace automaticky vyhledá všechny výskyty kontaktu v celé kauze a zobrazí vizuální graf propojení. 
+        U složitých případů (podvody, organizovaný zločin, vraždy) odhalíte vztahy, které by vám jinak trvaly hodiny manuální práce.
+      </p>
+      <div style="background: rgba(39, 174, 96, 0.08); border-left: 3px solid var(--accent-green); padding: 24px; border-radius: 8px;">
+        <p style="font-size: 15px; color: var(--accent-green); font-weight: 600; margin-bottom: 8px;">Interaktivní průzkum</p>
+        <p style="font-size: 14px; color: var(--text-dim); line-height: 1.6;">Kliknutím na libovolný uzel grafu zobrazíte, kdy a v jakém dokumentu s danou osobou bylo komunikováno.</p>
+      </div>
+    </div>
+  </div>
+  <div class="page-indicator"><span>06</span> / 10</div>
+</div>
+
+<!-- SLIDE 7: Comparison -->
+<div class="slide">
+  <div class="logo-bar">
+    <div class="logo-icon"></div>
+    <div><div class="logo-text">LEXSUITE</div><div class="logo-sub">Právo. Chytře.</div></div>
+  </div>
+  <div style="text-align: center; margin-bottom: 40px;">
+    <h3>Srovnání</h3>
+    <h2>Časová úspora v praxi</h2>
+    <div class="gold-line" style="margin: 20px auto;"></div>
+    <p class="subtitle">Srovnání manuální práce vs. automatizovaného rozboru LEXSUITE</p>
+  </div>
+  <table class="compare-table">
+    <thead>
+      <tr><th>Činnost</th><th>Bez aplikace</th><th>S LEXSUITE</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Extrakce z usnesení (30 stran)</td><td class="time-old">2–4 hodiny</td><td class="time-new">3 minuty <span class="savings-tag">98% rychleji</span></td></tr>
+      <tr><td>Extrakce z obžaloby (50 stran)</td><td class="time-old">3–5 hodin</td><td class="time-new">3 minuty <span class="savings-tag">99% rychleji</span></td></tr>
+      <tr><td>Tvorba timeline z 8 dokumentů</td><td class="time-old">4–6 hodin</td><td class="time-new">Automaticky <span class="savings-tag">Okamžitě</span></td></tr>
+      <tr><td>Hledání rozporů mezi dokumenty</td><td class="time-old">2–3 hodiny</td><td class="time-new">Okamžitě <span class="savings-tag">Varování</span></td></tr>
+      <tr><td>Síť propojení (telefony, e-maily)</td><td class="time-old">1–2 hodiny</td><td class="time-new">Automaticky <span class="savings-tag">Generováno</span></td></tr>
+      <tr><td>Příprava prezentace pro soud</td><td class="time-old">3–4 hodiny</td><td class="time-new">Duální timeline <span class="savings-tag">K dispozici</span></td></tr>
+    </tbody>
+  </table>
+  <div class="page-indicator"><span>07</span> / 10</div>
+</div>
+
+<!-- SLIDE 8: Categories -->
+<div class="slide">
+  <div class="logo-bar">
+    <div class="logo-icon"></div>
+    <div><div class="logo-text">LEXSUITE</div><div class="logo-sub">Právo. Chytře.</div></div>
+  </div>
+  <div style="text-align: center; margin-bottom: 50px;">
+    <h3>Struktura</h3>
+    <h2>Všechno na jednom místě</h2>
+    <div class="gold-line" style="margin: 20px auto;"></div>
+    <p class="subtitle">Automaticky roztříděné kategorie přehledně dostupné po otevření každého případu</p>
+  </div>
+  <div class="cats-grid">
+    <div class="cat-card"><div class="cat-icon">U</div><div class="cat-name">Osoby</div><div class="cat-desc">Seznam všech osob s automaticky přiřazenými rolemi a kontakty</div></div>
+    <div class="cat-card"><div class="cat-icon">S</div><div class="cat-name">Poškození</div><div class="cat-desc">Tabulka částek, status úhrady, citace z výpovědi</div></div>
+    <div class="cat-card"><div class="cat-icon">D</div><div class="cat-name">Dokumenty</div><div class="cat-desc">Nahraná PDF s náhledem a fulltextovým vyhledáváním</div></div>
+    <div class="cat-card"><div class="cat-icon">E</div><div class="cat-name">Důkazy</div><div class="cat-desc">Zajištěné věci, listiny, výpisy z banky a další</div></div>
+    <div class="cat-card"><div class="cat-icon">L</div><div class="cat-name">Lhůty</div><div class="cat-desc">Odvolání, vazba, dovolání — barevně označeno dle urgency</div></div>
+    <div class="cat-card"><div class="cat-icon">R</div><div class="cat-name">Rozsudek</div><div class="cat-desc">Výrok, způsob rozhodnutí, sankce a odůvodnění</div></div>
+    <div class="cat-card"><div class="cat-icon">N</div><div class="cat-name">Propojené</div><div class="cat-desc">Vizuální graf vztahů mezi osobami, kontakty a událostmi</div></div>
+    <div class="cat-card"><div class="cat-icon">A</div><div class="cat-name">Analýzy</div><div class="cat-desc">Statistiky, trendy, prediktivní analýzy celé kauzy</div></div>
+  </div>
+  <div class="page-indicator"><span>08</span> / 10</div>
+</div>
+
+<!-- SLIDE 9: Export -->
+<div class="slide">
+  <div class="logo-bar">
+    <div class="logo-icon"></div>
+    <div><div class="logo-text">LEXSUITE</div><div class="logo-sub">Právo. Chytře.</div></div>
+  </div>
+  <div style="text-align: center; margin-bottom: 50px;">
+    <h3>Export & Záloha</h3>
+    <h2>Přeneste případ jedním kliknutím</h2>
+    <div class="gold-line" style="margin: 20px auto;"></div>
+    <p class="subtitle">Kompletní export celé kauzy včetně všech PDF, dat a struktury</p>
+  </div>
+  <div class="export-layout">
+    <div class="zip-visual">
+      <div class="zip-icon">Z</div>
+      <div class="zip-label">kauza_2024.zip</div>
+      <div class="zip-meta">Všechna data + PDF</div>
+      <div class="zip-files">
+        <div class="mini-file">P usneseni.pdf</div>
+        <div class="mini-file">P obzaloba.pdf</div>
+        <div class="mini-file">P rozsudek.pdf</div>
+        <div class="mini-file">D timeline.json</div>
+        <div class="mini-file">U osoby.json</div>
+      </div>
+    </div>
+    <div class="export-features">
+      <div class="export-feature">
+        <h4><span class="check">C</span> Export ZIP</h4>
+        <p>Celý případ (všechna strukturovaná data + originální PDF) jako jeden soubor. Pošlete kolegovi, zálohujte na externí disk, archivujte.</p>
+      </div>
+      <div class="export-feature">
+        <h4><span class="check">C</span> Import & Obnova</h4>
+        <p>Kolega importuje ZIP soubor → Vše se automaticky obnoví včetně timeline, propojení, kategorií a anotací. Žádná ztráta kontextu.</p>
+      </div>
+      <div class="export-feature">
+        <h4><span class="check">C</span> Koš 96 hodin</h4>
+        <p>Smazané položky včetně PDF zůstávají v koši 96 hodin. Omyl? Jedním kliknutím obnovíte cokoli — dokument, osobu, událost i celý případ.</p>
+      </div>
+      <div style="background: rgba(255,255,255,0.03); padding: 24px; border-radius: 12px; border: 1px solid var(--border); margin-top: 20px;">
+        <p style="font-size: 18px; color: var(--text); font-style: italic; font-family: 'Cormorant Garamond', serif;">
+          "Žádné ztráty dat. Žádný chaos. Kompletní archiv celé kauzy v jediném souboru."
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="page-indicator"><span>09</span> / 10</div>
+</div>
+
+<!-- SLIDE 10: CTA -->
+<div class="slide cta-slide">
+  <div class="logo-bar">
+    <div class="logo-icon"></div>
+    <div><div class="logo-text">LEXSUITE</div><div class="logo-sub">Právo. Chytře.</div></div>
+  </div>
+  <div class="cta-box">
+    <h2 class="cta-title">Změňte svou praxi ještě dnes</h2>
+    <p class="cta-quote">
+      Dnes strávím 4 hodiny čtením obžaloby a ručním vypisováním dat. Zítra nahrávám 8 dokumentů a aplikace mi to udělá za 5 minut. Zbývá mi 3 hodiny 55 minut na strategii.
+    </p>
+    <button class="cta-button" onclick="alert('Kontaktujte nás pro demo!')">Zažádat o demo</button>
+    <div class="cta-features">
+      <div class="cta-feature"><span class="check-icon">C</span><span>Bez instalace</span></div>
+      <div class="cta-feature"><span class="check-icon">C</span><span>Šifrované PDF</span></div>
+      <div class="cta-feature"><span class="check-icon">C</span><span>GDPR compliant</span></div>
+    </div>
+  </div>
+  <div class="page-indicator"><span>10</span> / 10</div>
+</div>
+
+<script>
+let currentSlide = 0;
+const slides = document.querySelectorAll('.slide');
+const dots = document.querySelectorAll('.nav-dot');
+function goToSlide(index) {
+  currentSlide = index;
+  slides[index].scrollIntoView({ behavior: 'smooth' });
+  updateDots();
+}
+function updateDots() {
+  dots.forEach((dot, i) => dot.classList.toggle('active', i === currentSlide));
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') {
+    e.preventDefault();
+    if (currentSlide < slides.length - 1) goToSlide(currentSlide + 1);
+  } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    if (currentSlide > 0) goToSlide(currentSlide - 1);
+  }
+});
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const index = Array.from(slides).indexOf(entry.target);
+      currentSlide = index;
+      updateDots();
+    }
+  });
+}, { threshold: 0.5 });
+slides.forEach(slide => observer.observe(slide));
+</script>
+</body>
+</html>
